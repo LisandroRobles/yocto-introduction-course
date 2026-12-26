@@ -1,0 +1,38 @@
+FROM ubuntu:22.04
+
+WORKDIR /workspace
+
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y \
+    --no-install-recommends \
+    ca-certificates \
+    cmake \
+    file \
+    build-essential \
+    bison \
+    flex \
+    libssl-dev \
+    libgnutls28-dev \
+    python3 \
+    python3-setuptools \
+    swig \
+    python3-dev \
+    bc \
+    device-tree-compiler \
+    wget \
+    xz-utils \
+    autoconf \
+    automake \
+    && rm -rf /var/lib/apt/lists/* 
+
+ARG BOOTLIN_TOOLCHAIN=aarch64--glibc--stable-2024.05-1
+RUN wget --progress=dot:giga -O /tmp/bootlin.tar.xz \
+    "https://toolchains.bootlin.com/downloads/releases/toolchains/aarch64/tarballs/${BOOTLIN_TOOLCHAIN}.tar.xz" \
+    && tar -xf /tmp/bootlin.tar.xz -C /opt \
+    && rm /tmp/bootlin.tar.xz
+
+ENV PATH="/opt/${BOOTLIN_TOOLCHAIN}/bin:${PATH}"
+ENV CROSS_COMPILE=aarch64-linux-
+ENV ARCH=arm64
+
+RUN cc --version && aarch64-linux-gcc --version && aarch64-linux-readelf --version

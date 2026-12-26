@@ -1,0 +1,14 @@
+services:
+  work-dev:
+    image: uboot-dev
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: dockerfile
+
+    working_dir: /workspace
+    command: ["sleep", "infinity"]
+
+    volumes:
+      # Use a named volume for the soruce code to be accesible from the host
+      - ../../u-boot:/workspace
